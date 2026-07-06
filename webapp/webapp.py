@@ -545,7 +545,7 @@ elif selected_tab == "Benchmarks":
     <div style="padding: 15px; border: 2px solid #008080; border-radius: 10px; background-color: #ccdfe1;">
         <h3 style="text-align: center; color: #008080;">✨ Benchmarking Muscle Ultrasound Analysis</h3>
         <p style="text-align: center;">
-            This section helps evaluate <b>muscle architecture analysis algorithms</b> in ultrasonography. Key parameters include 
+            This section helps evaluate <b>muscle geometry analysis algorithms</b> in ultrasonography. Key parameters include 
             <b>anatomical cross-sectional area (ACSA), fascicle length, pennation angle, and muscle thickness</b>, essential for understanding muscle function 
             and adaptation. Manual analysis, though a gold standard, is labor-intensive and subjective.  
         </p>
@@ -668,7 +668,8 @@ elif selected_tab == "Benchmarks":
             / "35_images_benchmark_summary.csv"
         )
 
-        benchmark_df = pd.read_csv(benchmark_path, sep=",")
+        #TODO switch back to ","
+        benchmark_df = pd.read_csv(benchmark_path, sep=";")
 
         template_df = pd.DataFrame(
             {
@@ -679,7 +680,8 @@ elif selected_tab == "Benchmarks":
             }
         )
 
-        csv = template_df.to_csv(sep=',', index=False).encode("utf-8")
+        #TODO switch back to ","
+        csv = template_df.to_csv(sep=';', index=False).encode("utf-8")
 
         st.download_button(
             label="📥 Download Submission Template",
