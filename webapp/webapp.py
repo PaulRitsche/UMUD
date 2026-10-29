@@ -1128,7 +1128,7 @@ elif selected_tab == "Benchmarks":
             benchmark_path = (
                 Path(__file__).parent
                 / "benchmark_data"
-                / "benchmark_architecture_GM_calf_raise_v0.1.0.csv"
+                / "benchmark_architecture_dynamic_v0.2.0.csv"
             )
 
             benchmark_df = pd.read_csv(benchmark_path, sep=",")

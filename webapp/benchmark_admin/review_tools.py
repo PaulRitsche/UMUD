@@ -544,7 +544,7 @@ def load_video_benchmark():
 
     benchmark_path = (
         benchmark_folder
-        / "benchmark_architecture_GM_calf_raise_v0.1.0.csv"
+        / "benchmark_architecture_dynamic_v0.2.0.csv"
     )
 
     benchmark_df = pd.read_csv(
@@ -575,38 +575,38 @@ def build_video_framewise_comparison(
         # Numeric values for statistics
 
         "FL Reference":
-            merged_df["mean_fl_gm"],
+            merged_df["mean_fl"],
 
         "PA Reference":
-            merged_df["mean_pa_gm"],
+            merged_df["mean_pa"],
 
         # Formatted values for display
 
         "FL Experts":
-            merged_df["mean_fl_gm"].round(1).astype(str)
+            merged_df["mean_fl"].round(1).astype(str)
             + " ± "
-            + merged_df["std_fl_gm"].round(1).astype(str),
+            + merged_df["std_fl"].round(1).astype(str),
 
         f"{model_name} FL":
             merged_df["fl_mm"].round(1),
 
         f"{model_name} FL Error":
             (
-                merged_df["mean_fl_gm"]
+                merged_df["mean_fl"]
                 - merged_df["fl_mm"]
             ).abs().round(1),
 
         "PA Experts":
-            merged_df["mean_pa_gm"].round(1).astype(str)
+            merged_df["mean_pa"].round(1).astype(str)
             + " ± "
-            + merged_df["std_pa_gm"].round(1).astype(str),
+            + merged_df["std_pa"].round(1).astype(str),
 
         f"{model_name} PA":
             merged_df["pa_deg"].round(1),
 
         f"{model_name} PA Error":
             (
-                merged_df["mean_pa_gm"]
+                merged_df["mean_pa"]
                 - merged_df["pa_deg"]
             ).abs().round(1)
 
@@ -623,7 +623,7 @@ def build_web_video_framewise_comparison(selected_models):
 
     benchmark_path = (
         benchmark_folder
-        / "benchmark_architecture_GM_calf_raise_v0.1.0.csv"
+        / "benchmark_architecture_dynamic_v0.2.0.csv"
     )
 
     benchmark_df = pd.read_csv(
@@ -632,15 +632,15 @@ def build_web_video_framewise_comparison(selected_models):
     )
 
     benchmark_df["FL Experts"] = (
-        benchmark_df["mean_fl_gm"].round(1).astype(str)
+        benchmark_df["mean_fl"].round(1).astype(str)
         + " ± "
-        + benchmark_df["std_fl_gm"].round(1).astype(str)
+        + benchmark_df["std_fl"].round(1).astype(str)
     )
 
     benchmark_df["PA Experts"] = (
-        benchmark_df["mean_pa_gm"].round(1).astype(str)
+        benchmark_df["mean_pa"].round(1).astype(str)
         + " ± "
-        + benchmark_df["std_pa_gm"].round(1).astype(str)
+        + benchmark_df["std_pa"].round(1).astype(str)
     )
 
     display_df = pd.DataFrame()
@@ -677,7 +677,7 @@ def build_web_video_framewise_comparison(selected_models):
         )
 
         display_df[f"{model_name} FL Error"] = (
-            (model_df["fl_mm"] - benchmark_df["mean_fl_gm"])
+            (model_df["fl_mm"] - benchmark_df["mean_fl"])
             .abs()
             .round(2)
             .fillna("-")
@@ -707,7 +707,7 @@ def build_web_video_framewise_comparison(selected_models):
         )
 
         display_df[f"{model_name} PA Error"] = (
-            (model_df["pa_deg"] - benchmark_df["mean_pa_gm"])
+            (model_df["pa_deg"] - benchmark_df["mean_pa"])
             .abs()
             .round(2)
             .fillna("-")
