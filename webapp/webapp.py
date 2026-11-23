@@ -57,7 +57,7 @@ if "has_shown_banner" not in st.session_state:
 # Only show balloons and toast if they haven't been shown in this session
 if not st.session_state["has_shown_banner"]:
     # st.balloons()
-    st.toast("UMUD Challenge is active!!", icon="🎉")
+    st.toast("UMUD Challenge is concluded!!", icon="🏁")
     st.session_state["has_shown_banner"] = True
 
 st.markdown(
@@ -76,7 +76,7 @@ with st.sidebar:
         "Home",
         "Datasets",
         "Database",
-        "Challenge ✨",
+        "Challenge",
         "Benchmarks",
         "Image Analysis",
         "Contributing",
@@ -126,45 +126,6 @@ with st.sidebar:
     # This adds the footer to the sidebar only.
     add_footer()
 
-    # =============================================================================
-    # Legacy Admin Login
-    #
-    # Disabled because benchmark review is now handled offline.
-    # =============================================================================
-
-    # with st.expander(
-    #     "⚙ Admin Panel",
-    #     expanded=st.session_state.admin_mode
-    # ):
-
-    #     if not st.session_state.admin_mode:
-
-    #         admin_password = st.text_input(
-    #             "Password",
-    #             type="password"
-    #         )
-
-    #         if admin_password == st.secrets["ADMIN_PASSWORD"]:
-
-    #             if not st.session_state.admin_mode:
-
-    #                 st.session_state.admin_mode = True
-
-    #                 st.session_state.selected_tab = "Admin"
-
-    #                 st.rerun()
-
-    #     else:
-
-    #         st.success("Admin mode enabled")
-
-    #         if st.button("Logout"):
-
-    #             st.session_state.admin_mode = False
-
-    #             st.session_state.selected_tab = "Home"
-
-    #             st.rerun()
 
 if selected_tab == "Home":
     # Welcome Section
@@ -203,10 +164,6 @@ if selected_tab == "Home":
         """
     )
 
-    # st.warning(
-    #     "**This is a beta version of the UMUD repository, no functionality is guaranteed yet. We are currently testing first dataset inclusions.**",
-    #     icon=":material/warning:",
-    # )
     st.markdown(
         """
         **Publication:** [![DOI:0.1186/s12880-026-02170-0](https://zenodo.org/badge/DOI/10.1186/s12880-026-02170-0.svg)](https://doi.org/10.1186/s12880-026-02170-0)
@@ -293,18 +250,6 @@ if selected_tab == "Home":
             )
             st.image(partner["logo"], use_column_width=True)
             st.markdown("</a>", unsafe_allow_html=True)
-
-    # Closing message
-    # st.markdown(
-    #     """
-    # <div style="text-align: center;">
-    #     <h3></h3>
-    #     <h4>Thank you for visiting the UMUD Repository!</h4>
-    # </div>
-    # """,
-    #     unsafe_allow_html=True,
-    # )
-
 
 elif selected_tab == "Datasets":
 
@@ -485,7 +430,7 @@ elif selected_tab == "Database":
         display_charts(df, selected_plots)
 
 
-elif selected_tab == "Challenge ✨":
+elif selected_tab == "Challenge":
 
     # Horizontal line separator
     st.markdown("---")
@@ -496,7 +441,7 @@ elif selected_tab == "Challenge ✨":
     <div style="padding: 10px; border: 2px solid #008080; border-radius: 10px; border-width: 3px; background-color: #ccdfe1;">
         <h4 style="text-align: center;">🏆 UMUD Community Challenge</h4>
         <p style="text-align: center;">
-        <strong>🚀✨ The challenge is active ✨🚀</strong>
+        <strong> The challenge is concluded 🏁</strong>
     </div>
     """,
         unsafe_allow_html=True,
@@ -512,22 +457,15 @@ elif selected_tab == "Challenge ✨":
     """
     <div>
         <p style="text-align: left;">
-        The UMUD Challenge: Muscle Architecture in Ultrasound Data is designed to engage the community in developing models or 
-        analysis scripts to predict muscle geometrical parameters in an unseen test set of lower limb ultrasonography images. Participants are encouraged to use any tools or 
+        The UMUD Challenge: Muscle Architecture in Ultrasound Data was designed to engage the community in developing models or 
+        analysis scripts to predict muscle geometrical parameters in an unseen test set of lower limb ultrasonography images. Participants were encouraged to use any tools or 
         techniques at their disposal to create the best predictions possible.
         </p>
         <p style="text-align: left;">
-        Detailed information about the challenge can be found on the official 
+        Detailed information about the concluded challenge can be found on the official 
         <a href="https://www.kaggle.com/competitions/umud-challenge-muscle-architecture-in-ultrasound-data" target="_blank">Challenge Page</a>, 
-        where participants can submit their data analysis predictions, 
-        and a leaderboard will track the top results. The main metric of the challenge is the 
-        <a href="https://www.kaggle.com/code/paulritsche/umud-score" target="_blank">UMUD Score</a>. The latest possible date for submission is 15.11.2026, and the winners will be announced in November 2026.
+        where the final leaderboard and winning solutions are also available.
         </p>
-        <p style="text-align: left;">
-        <strong>Prizes:</strong> The top three winners will receive a cash prize of 1500CHF, 1000CHF and 500CHF respectively. 
-        </p>
-        <p style="text-align: left;">
-        ✅ We look forward to your contribution! 
         <p> 
     </div>
     """,

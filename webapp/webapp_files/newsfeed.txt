@@ -1,3 +1,4 @@
+2026-23-11: UMUD Challenge concluded. 
 2026-01-04: UMUD Challenge active!
 2026-01-02: UMUD paper published.  
 2025-29-07: Added AnkleImage_2024 dataset.
