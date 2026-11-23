@@ -19,7 +19,7 @@ CHART_OPTIONS = [
     "Summary",
     "Muscle Coverage",
     "Muscle × Attribute Heatmap",
-    "Database Growth",
+    "Dataset Publishing Year",
     "Dataset Size vs. Participants",
     "Participant Demographics",
     "Devices & Licences",
@@ -49,9 +49,9 @@ NUMERIC_COLUMNS = [
 MISSING = "Not reported"
 
 # Validated categorical palette (fixed order) and single-hue sequential ramp.
-SERIES = ["#2a78d6", "#eb6834", "#1baf7a"]
+SERIES = ["#00756C", "#00fad9", "#3f4446"]
 PRIMARY = SERIES[0]
-SEQUENTIAL = ["#dbe8f8", "#2a78d6", "#0d3a73"]
+SEQUENTIAL = ["#dbe8f8", "#00756C", "#002C28"]
 DATA_TYPE_ORDER = ["Image", "Video", "Volume"]
 
 # Columns that can be crossed with muscles in the heatmap.
@@ -310,13 +310,13 @@ def chart_muscle_heatmap(data):
     )
 
 
-def chart_database_growth(data):
+def chart_database_publishing_year(data):
     """Cumulative datasets or images per dataset year."""
     measure = st.radio(
         "Show cumulative",
         ["Datasets", "Images"],
         horizontal=True,
-        key="db_chart_growth_measure",
+        key="db_chart_publishing_year_measure",
     )
     years = data.dropna(subset=["DATASET_YEAR"])
     if years.empty:
@@ -488,7 +488,7 @@ CHARTS = {
     "Summary": chart_summary,
     "Muscle Coverage": chart_muscle_coverage,
     "Muscle × Attribute Heatmap": chart_muscle_heatmap,
-    "Database Growth": chart_database_growth,
+    "Dataset Publishing Year": chart_database_publishing_year,
     "Dataset Size vs. Participants": chart_size_vs_participants,
     "Participant Demographics": chart_demographics,
     "Devices & Licences": chart_devices_licences,

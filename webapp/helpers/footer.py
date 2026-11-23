@@ -44,7 +44,7 @@ def add_footer():
     </script>
     <div id="footer-anchor" style="height: 10px;"></div>
     <div class="footer">
-        <p>© 2024 UMUD Repository. All rights reserved.</p>
+        <p>© 2026 UMUD Repository. All rights reserved.</p>
         <p>Contact: <a href="mailto:umudrepository@gmail.com">umudrepository@gmail.com</a></p>
     </div>
     """

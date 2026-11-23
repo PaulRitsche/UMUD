@@ -94,18 +94,6 @@ with st.sidebar:
         "info-circle",
     ]
 
-    # ------------------------------------------------------------------
-    # Legacy Admin Panel (temporarily disabled)
-    #
-    # Benchmark administration has been moved to an offline script.
-    # Uncomment the lines below to restore the Streamlit admin interface.
-    # ------------------------------------------------------------------
-
-    # if st.session_state.admin_mode:
-    #
-    #     options.append("Admin")
-    #     icons.append("shield-lock")
-
     selected_tab = option_menu(
         "",
         options=options,
