@@ -211,5 +211,7 @@ access.txt
 benchmarks/
 
 # Legacy admin panel
-
 .streamlit
+
+# claude
+.claude/

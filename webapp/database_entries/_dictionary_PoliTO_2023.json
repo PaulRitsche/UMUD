@@ -1,0 +1,54 @@
+{
+    "DATASET_NAME": "PoliTO_2023",
+    "DOI": "",
+    "VERSION": "0.1.6",
+    "MUSCLE": [
+        "Gastrocnemius Medialis"
+    ],
+    "MUSCLE_REGION": [
+        "Middle"
+    ],
+    "DEVICE": [
+        "Verasonics Vantage 256"
+    ],
+    "TRANSDUCER": [
+        "L11-5v"
+    ],
+    "DATA_TYPE": "Image",
+    "FILE_TYPE": [
+        "RF int16"
+    ],
+    "IMAGE_TYPE": [],
+    "IMAGE_NUMBER": 144000,
+    "VIDEO_NUMBER": 30,
+    "DATA_PLANE": [
+        "Longitudinal"
+    ],
+    "SCANNING_FREQUENCY": 8,
+    "SAMPLING_RATE": 500,
+    "PARTICIPANT_AGE": null,
+    "PARTICIPANT_HEIGHT": null,
+    "PARTICIPANT_BODYMASS": null,
+    "PARTICIPANT_SEX": "Both",
+    "SAMPLE_SIZE": 5,
+    "DATA_LABELS": false,
+    "DATA_LABELS_DESCRIPTION": "",
+    "SHORT_DESCRIPTION": "The dataset comprises in-vivo human musculoskeletal raw ultrasound data during dynamic tasks. It includes the acquisition of the medial gastrocnemius on 5 healthy volunteers during heel raises and treadmill walking. The data is acquired with a Verasonics Vantage 256 research platform and a 128-element linear array probe (L11-5v) at 500 fps for 9.6 s per acquisition. Each subject was imaged during six task conditions: cyclical heel raises and drops at a fixed frequency provided by a metronome at 60 (hr1), 90 (hr2), and 120 bpm (hr3) and walking at 2 (w1), 4 (w2), and 5 (w3) km/h.",
+    "DATASET_YEAR": "2023",
+    "PUBLICATION_LINK": "",
+    "DATASET_LINK": "https://open-h.github.io/Open-H-RF/#dataset/politorino",
+    "AUTHORS": [
+        "E. Cesti",
+        "M. Carbonaro",
+        "M. Boccardo",
+        "F. Truscello",
+        "S. Seoni",
+        "G.L. Cerone",
+        "K.M. Meiburger",
+        "G. Bardoscia",
+        "B.J. Raiteri",
+        "A. Botter"
+    ],
+    "CONTACT": "elena.cesti@polito.it",
+    "LICENSE": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+}

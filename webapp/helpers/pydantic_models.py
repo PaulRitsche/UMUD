@@ -56,6 +56,7 @@ class SelectionValueFileType(str, Enum):
     WEBP = "webp"
     SVG = "svg"
     RAW = "raw"
+    RF = "RF int16"
 
     # Video types
     MP4 = "mp4"
@@ -81,6 +82,10 @@ class SelectionValueFileType(str, Enum):
     VTK = "vtk"  # Visualization Toolkit file format
     GIPL = "gipl"  # Guy's Image Processing Lab file format
 
+    # General types
+    TXT = "txt"
+    CSV = "csv"
+    MAT = "mat"
 
 class SelectionValueMuscleRegion(str, Enum):
     PROXIMAL = "Proximal"
@@ -127,6 +132,9 @@ class SelectionValueSoftwareLicense(str, Enum):
     CC_BY_4 = "Creative Commons Attribution 4.0 International (CC BY 4.0)"
     CC_BY_SA_4 = (
         "Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)"
+    )
+    CC_BY_NC_4 = (
+        "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)"
     )
     UNLICENSE = "The Unlicense"
     PDDL = "Public Domain Dedication and License (PDDL)"
@@ -182,6 +190,9 @@ class SelectionValueUltrasoundDevice(str, Enum):
     CANON_APLIO_I800 = "Canon Aplio i800"
     CANON_XARIO_100G = "Canon Xario 100G"
 
+    # Cephasonics
+    CEPHASONICS_CICADA = "Cephasonics Cicada"
+    
     # Alpinion
     ALPINION_E_CUBE_7 = "Alpinion E-CUBE 7"
     ALPINION_E_CUBE_8 = "Alpinion E-CUBE 8"
@@ -234,6 +245,9 @@ class SelectionValueUltrasoundDevice(str, Enum):
 
     # S-Sharp
     S_SHARP_PRODIGY = "S-Sharp Prodigy"
+
+    # Versonics
+    VERASONICS_VANTAGE_256 = "Verasonics Vantage 256"
 
 
 # Define the schema using Pydantic

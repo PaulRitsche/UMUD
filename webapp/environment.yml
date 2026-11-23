@@ -19,5 +19,6 @@ dependencies:
     - streamlit-pydantic==0.6.0
     - flake8
     - pre-commit
-    - commitizen
+    - commitizen 
+    - pingouin
     - openpyxl

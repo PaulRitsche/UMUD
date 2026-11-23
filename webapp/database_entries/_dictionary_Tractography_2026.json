@@ -1,0 +1,47 @@
+{
+    "DATASET_NAME": "Tractography_2026",
+    "DOI": "",
+    "VERSION": "1.0",
+    "MUSCLE": [
+        "Tibialis Anterior"
+    ],
+    "MUSCLE_REGION": [
+        "Whole"
+    ],
+    "DEVICE": [
+        "Telemed ArtUs EXT-1H"
+    ],
+    "TRANSDUCER": [
+        "LV8-5N60-A"
+    ],
+    "DATA_TYPE": "Volume",
+    "FILE_TYPE": ["MAT"],
+    "IMAGE_TYPE": [],
+    "IMAGE_NUMBER": 0,
+    "VIDEO_NUMBER": null,
+    "DATA_PLANE": [
+        "Transverse"
+    ],
+    "SCANNING_FREQUENCY": 8,
+    "SAMPLING_RATE": 67,
+    "PARTICIPANT_AGE": 33,
+    "PARTICIPANT_HEIGHT": 173,
+    "PARTICIPANT_BODYMASS": 69,
+    "PARTICIPANT_SEX": "Both",
+    "SAMPLE_SIZE": 5,
+    "DATA_LABELS": false,
+    "DATA_LABELS_DESCRIPTION": "",
+    "SHORT_DESCRIPTION": "This dataset  contains materials for the validation and comparison of 3D ultrasound (3DUS) tractography against Diffusion Tensor Imaging (DTI).",
+    "DATASET_YEAR": "2026",
+    "PUBLICATION_LINK": "https://doi.org/10.64898/2026.08.31.746736 ",
+    "DATASET_LINK": "https://github.com/PaulT95/3DUS-Tractography-Study/tree/main/Data/3DUS",
+    "AUTHORS": [
+        "Paolo Tecchio",
+        "Lara Schlaffke",
+        "Bart Bolsterlee",
+        "Daniel Hahn",
+        "Brent Raiteri"
+    ],
+    "CONTACT": "paolo.tecchio@rub.de",
+    "LICENSE": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)"
+}
