@@ -58,7 +58,7 @@ def load_video_benchmark():
 
     benchmark_df = pd.read_csv(
         benchmark_path,
-        sep=","
+        sep=";"
     )
 
     return benchmark_df
@@ -204,7 +204,7 @@ def build_web_imagewise_comparison(selected_models):
 
         model_df = pd.read_csv(
             model_path,
-            sep=","
+            sep=";"
         )
 
         display_df[f"{model_name} FL"] = (

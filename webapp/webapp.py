@@ -668,8 +668,7 @@ elif selected_tab == "Benchmarks":
             / "35_images_benchmark_summary.csv"
         )
 
-        #TODO switch back to ","
-        benchmark_df = pd.read_csv(benchmark_path, sep=";")
+        benchmark_df = pd.read_csv(benchmark_path, sep=",")
 
         template_df = pd.DataFrame(
             {
@@ -680,8 +679,7 @@ elif selected_tab == "Benchmarks":
             }
         )
 
-        #TODO switch back to ","
-        csv = template_df.to_csv(sep=';', index=False).encode("utf-8")
+        csv = template_df.to_csv(sep=',', index=False).encode("utf-8")
 
         st.download_button(
             label="📥 Download Submission Template",
