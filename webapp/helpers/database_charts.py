@@ -238,7 +238,7 @@ def chart_muscle_coverage(data):
         alt.Chart(grouped)
         .mark_bar(color=PRIMARY, cornerRadiusEnd=4)
         .encode(
-            x=alt.X(f"{measure}:Q", title=f"Number of {measure.lower()}"),
+            x=alt.X(f"{measure}:Q", title=f"Number of {measure.lower()}", axis=alt.Axis(tickMinStep=1)),
             y=alt.Y("MUSCLE:N", sort="-x", title=None, axis=alt.Axis(labelLimit=220)),
             tooltip=[
                 alt.Tooltip("MUSCLE:N", title="Muscle"),

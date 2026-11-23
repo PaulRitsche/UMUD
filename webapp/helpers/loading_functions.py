@@ -96,3 +96,18 @@ def init_connection():
     """
     connection_string = st.secrets.mongo["CONNECTION_STRING"]
     return pymongo.MongoClient(connection_string, tls=True)
+
+@st.cache_data(ttl=600, show_spinner="Loading datasets from the database...")
+def load_database_records():
+    """
+    Load all dataset metadata records from MongoDB.
+
+    The result is cached for 10 minutes so that filtering and switching
+    tabs does not query the database again.
+
+    Returns
+    -------
+    list of dict
+        One dictionary per dataset (without the MongoDB ``_id``).
+    """
+    return list(get_data().find({}, {"_id": 0}))

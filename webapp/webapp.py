@@ -8,7 +8,7 @@ import os
 import json
 from templates.template_dictionary import template_data
 import streamlit_pydantic as sp
-from helpers.loading_functions import load_dua, read_newsfeed, get_data
+from helpers.loading_functions import load_dua, read_newsfeed, get_data, load_database_records
 from helpers.display_functions import (
     display_training_metrics,
     display_data_warning,
@@ -25,7 +25,14 @@ from benchmark_admin.review_tools import (
     )
 from benchmark_admin.submission_storage import load_submission
 from helpers.data_tools import *
-from helpers.database_charts import display_charts, CHART_OPTIONS, DEFAULT_CHARTS
+from helpers.explore import render_explore_tab
+from helpers.sections import (
+    render_algorithm_cards,
+    render_newsfeed,
+    render_roadmap,
+    render_team_cards,
+)
+from helpers.ui import inject_global_css
 from helpers.pydantic_models import DatasetMetadata
 from helpers.footer import add_footer
 import numpy as np
@@ -38,9 +45,10 @@ import shutil
 # ----- Settings -----
 page_title = "UMUD"
 page_icon = ":mechanical_arm:"
-layout = "centered"
+layout = "wide"
 # --------------------
 st.set_page_config(page_title=page_title, page_icon=page_icon, layout=layout)
+inject_global_css()
 
 
 # ---- Admin authentication -----
@@ -74,8 +82,7 @@ with st.sidebar:
 
     options = [
         "Home",
-        "Datasets",
-        "Database",
+        "Explore Data",
         "Challenge",
         "Benchmarks",
         "Image Analysis",
@@ -85,8 +92,7 @@ with st.sidebar:
 
     icons = [
         "house",
-        "file-earmark-bar-graph",
-        "archive",
+        "search",
         "trophy",
         "stars",
         "magic",
@@ -98,13 +104,14 @@ with st.sidebar:
         "",
         options=options,
         icons=icons,
+        # Fall back to Home if a stored tab no longer exists (e.g. renamed tabs).
         manual_select=options.index(
-            st.session_state.get(
-                "selected_tab",
-                "Home"
-            )
+            st.session_state.get("selected_tab", "Home")
+            if st.session_state.get("selected_tab", "Home") in options
+            else "Home"
         ),
         orientation="vertical",
+        styles={"nav-link-selected": {"background-color": "#008080"}},
     )
 
     st.session_state.selected_tab = selected_tab
@@ -130,8 +137,8 @@ if selected_tab == "Home":
 
     st.markdown(
         """
-    <div style="padding: 10px; border: 2px solid #008080; border-radius: 10px; border-width: 3px; background-color: #ccdfe1;">
-        <h4 style="text-align: center;">Key Features</h4>
+    <div class="umud-box">
+        <h4>Key Features</h4>
         <ul style="list-style-type: none; padding-left: 0; text-align: left; font-size: 16px;">
             <li>📁 <strong>Variety of Data</strong>: Access images, videos, and volumetric data.</li>
             <li>🏷️ <strong>Labeled Datasets</strong>: Focused on datasets with comprehensive labels.</li>
@@ -142,6 +149,29 @@ if selected_tab == "Home":
     """,
         unsafe_allow_html=True,
     )
+
+    # Database snapshot (skipped silently if the database is unreachable)
+    try:
+        snapshot = pd.DataFrame(load_database_records())
+    except Exception:
+        snapshot = pd.DataFrame()
+    if not snapshot.empty:
+        st.markdown("<br>", unsafe_allow_html=True)
+        muscles = {
+            m for ms in snapshot.get("MUSCLE", []) if isinstance(ms, list) for m in ms
+        }
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Datasets", f"{len(snapshot):,}")
+        c2.metric(
+            "Images",
+            f"{int(pd.to_numeric(snapshot.get('IMAGE_NUMBER'), errors='coerce').sum()):,}",
+        )
+        c3.metric(
+            "Videos",
+            f"{int(pd.to_numeric(snapshot.get('VIDEO_NUMBER'), errors='coerce').sum()):,}",
+        )
+        c4.metric("Muscles", f"{len(muscles):,}")
+        st.caption("Browse and filter all datasets in the **Explore Data** tab.")
 
     st.markdown("---")
 
@@ -169,33 +199,8 @@ if selected_tab == "Home":
     news_items_path = str(Path(__file__).with_name("webapp_files"))
     news_items = read_newsfeed(news_items_path + "/newsfeed.txt")
 
-    st.markdown("### 📰 Newsfeed")
-    newsfeed_container = """
-    <style>
-    .news-container {
-        max-height: 300px;
-        overflow-y: scroll;
-        border: 1px solid #e6e6e6;
-        padding: 15px;
-        background-color: #f9f9f9;
-        border-radius: 8px;
-    }
-    .news-item {
-        padding: 10px 0;
-        border-bottom: 1px solid #ddd;
-        font-size: 14px;
-    }
-    </style>
-    <div class="news-container">
-    """
-    if news_items:
-        for item in news_items:
-            newsfeed_container += f'<div class="news-item">- {item}</div>'
-    else:
-        newsfeed_container += '<div class="news-item">No news items available.</div>'
-
-    newsfeed_container += "</div>"
-    st.markdown(newsfeed_container, unsafe_allow_html=True)
+    st.markdown("### 📰 Latest News")
+    render_newsfeed(news_items)
 
     # Collaborator Section
     st.markdown("---")
@@ -239,169 +244,27 @@ if selected_tab == "Home":
             st.image(partner["logo"], use_column_width=True)
             st.markdown("</a>", unsafe_allow_html=True)
 
-elif selected_tab == "Datasets":
+elif selected_tab == "Explore Data":
 
-    # Horizontal line separator
     st.markdown("---")
 
-    # Intro section with concise and readable text
     st.markdown(
         """
-        <div style="padding: 10px; border: 2px solid #008080; border-radius: 10px; border-width: 3px; background-color: #ccdfe1;">
-            <h4 style="text-align: center;">📈 Explore Muscle Ultrasound Datasets</h4>
-            <p style="text-align: center;">
-                Use this tab to <b>query datasets by applying specific metadata filters</b>. Select the relevant filters, input the values, and retrieve datasets that meet your criteria.
-                Choose the filters you want to apply from the list below. You can apply multiple filters for more precise results.
+        <div class="umud-box">
+            <h4>🔎 Explore Muscle Ultrasound Datasets</h4>
+            <p>
+                Search and <b>filter all musculoskeletal ultrasonography datasets</b> indexed in UMUD by muscle, data type,
+                imaging plane, year and more. Browse the matching datasets with direct links, inspect them in a sortable
+                table and download the metadata, or visualise the selection with interactive charts.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # Section for selecting filters
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown("##### Select Metadata Filters")
-
-    # Filter options
-    filter_options = list(template_data[0].keys())
-    selected_filters = st.multiselect(
-        "", filter_options, help="Select the filters you want to use."
-    )
-
-    if len(selected_filters) > 0:
-
-        # Create a form for inputting filter values
-        with st.form("entry_form", clear_on_submit=False):
-
-            st.markdown("##### Enter Filter Values")
-            filter_inputs = {}
-
-            for key in selected_filters:
-                input_type = template_data[0].get("type", "str")
-
-                # Fetch unique values from the database
-                items = get_data()
-                unique_values = items.distinct(key)
-
-                # Dynamically render the input type for each filter
-                if input_type == "str":
-                    filter_inputs[key] = st.selectbox(key, options=unique_values)
-                elif input_type == "int":
-                    filter_inputs[key] = st.selectbox(key, options=unique_values)
-                elif input_type == "float":
-                    filter_inputs[key] = st.selectbox(key, options=unique_values)
-                elif input_type == "bool":
-                    filter_inputs[key] = st.checkbox(key)
-                elif input_type == "list":
-                    filter_inputs[key] = st.multiselect(key, options=unique_values)
-
-            # Horizontal separator
-            st.markdown("---")
-
-            # Data Usage Agreement section in an expander
-            with st.expander("**📜 Data Usage Agreement**", expanded=False):
-                st.markdown(load_dua())  # Display DUA content
-
-            # Warning and submit button
-            st.warning(
-                "By submitting, you agree to the Data Usage Agreement.",
-            )
-
-            # Primary action button
-            submitted = st.form_submit_button("Submit Query", type="primary")
-
-            # Horizontal line separator
-            st.markdown("---")
-
-            if submitted:
-
-                items = get_data()
-                query = {k: v for k, v in filter_inputs.items() if v}
-
-                st.markdown("##### Formed Query")
-                st.json(query)
-                results = items.find(query)
-
-                if results:
-                    st.markdown("##### Dataset Links and Descriptions:")
-                    for result in results:
-                        title = result.get("DATASET_NAME", "No title available")
-                        link = result.get("DATASET_LINK", "No link available")
-                        description = result.get(
-                            "SHORT_DESCRIPTION", "No description available"
-                        )
-                        # Display the link and its corresponding description
-                        st.markdown(f"- **{title}**")
-                        st.markdown(f"**[{link}]({link})**")
-                        st.markdown(f"{description}")
-                else:
-                    st.write("No datasets found for the selected criteria.")
-
-
-elif selected_tab == "Database":
-
-    # Horizontal line separator
-    st.markdown("---")
-
-    # Intro section with concise and readable text
-    st.markdown(
-        """
-        <div style="padding: 10px; border: 2px solid #008080; border-radius: 10px; border-width: 3px; background-color: #ccdfe1;">
-            <h4 style="text-align: center;">💾 Database Exploration Tool</h4>
-            <p style="text-align: center;">
-                In this tab, you can <b>explore the entire musculoskeletal ultrasonography datasets</b> stored in the database. Select the relevant filters, input the values, and retrieve datasets that meet your criteria.
-                You can filter the data, visualize different aspects of the dataset through interactive charts, and download the filtered data for further analysis. 
-            </p>
-        </div>
-
-        """,
-        unsafe_allow_html=True,
-    )
-
     st.markdown("<br>", unsafe_allow_html=True)
 
-    with st.expander("**📜 Data Usage Agreement**"):
-        st.warning("You must agree to the Data Usage Agreement before proceeding.")
-        st.markdown(load_dua())  # Display DUA content
-
-        st.text(
-            "By proceeding, you agree to the terms and conditions of the Data Usage Agreement."
-        )
-
-    agreement = st.checkbox("ACCEPT TO CONTINUE.")
-
-    if agreement:
-        items = get_data()
-        df = pd.DataFrame(items.find({}))
-
-        if df.empty:
-            st.write("No data available in the database.")
-
-        # Clean the dataframe
-        df_clean = clean_dataframe(df)
-
-        # Display filtered dataframe with filtering capabilities
-        st.markdown("##### Dataset Overview")
-        filtered_df = filter_dataframe(df_clean)
-
-        with st.expander("**📥 Download Filtered Datasets...**", expanded=False):
-            st.write(filtered_df)
-            # Add download button for the filtered dataframe
-            get_download_button(filtered_df)
-
-        "---"
-
-        # Dropdown for plot selection
-        st.markdown("##### Interactive Charts")
-        selected_plots = st.multiselect(
-            "Select Plots to Display",
-            CHART_OPTIONS,
-            default=DEFAULT_CHARTS,
-            help="Select which charts you want to display. All charts follow the filters applied in the table above. Hover over the marks for details.",
-        )
-
-        # Display interactive charts for the filtered datasets
-        display_charts(filtered_df, selected_plots)
+    render_explore_tab()
 
 
 elif selected_tab == "Challenge":
@@ -412,8 +275,8 @@ elif selected_tab == "Challenge":
     # Intro section with concise and readable text
     st.markdown(
         """
-    <div style="padding: 10px; border: 2px solid #008080; border-radius: 10px; border-width: 3px; background-color: #ccdfe1;">
-        <h4 style="text-align: center;">🏆 UMUD Community Challenge</h4>
+    <div class="umud-box">
+        <h4>🏆 UMUD Community Challenge</h4>
         <p style="text-align: center;">
         <strong> The challenge is concluded 🏁</strong>
     </div>
@@ -455,8 +318,8 @@ elif selected_tab == "Benchmarks":
     # Benchmark Tab Header
     st.markdown(
         """
-    <div style="padding: 15px; border: 2px solid #008080; border-radius: 10px; background-color: #ccdfe1;">
-        <h3 style="text-align: center; color: #008080;">✨ Benchmarking Muscle Ultrasound Analysis</h3>
+    <div class="umud-box">
+        <h3>✨ Benchmarking Muscle Ultrasound Analysis</h3>
         <p style="text-align: center;">
             This section helps evaluate <b>muscle geometry analysis algorithms</b> in ultrasonography. Key parameters include 
             <b>anatomical cross-sectional area (ACSA), fascicle length, pennation angle, and muscle thickness</b>, essential for understanding muscle function 
@@ -1467,8 +1330,8 @@ elif selected_tab == "Image Analysis":
     st.markdown("---")
     st.markdown(
         """
-        <div style="padding: 15px; border: 2px solid #008080; border-radius: 10px; background-color: #ccdfe1;">
-            <h3 style="color: #000000; text-align: center;">🧙‍♂️ Automatic Analysis Algorithms</h3>
+        <div class="umud-box">
+            <h3>🧙‍♂️ Automatic Analysis Algorithms</h3>
             <p style="text-align: center;">
                 Automated image analysis algorithms are pivotal for driving progress in the understanding of muscle function, 
                 adaptation, and structural assessments. At UMUD, <b>we aim to empower researchers with state-of-the-art tools 
@@ -1485,46 +1348,82 @@ elif selected_tab == "Image Analysis":
             "name": "ACSAuto",
             "description": "ACSAuto is an ImageJ macro script to semi-automatically evaluate the anatomical cross-sectional area of ultrasound images. ACSA preprocesses the image with filtering and ridge detection to enable automatic scaling using a reference line. It then enhances muscle aponeuroses and identifies their boundaries using a custom function, calculating the muscle’s ACSA from a generated polygon.",
             "link": "https://github.com/PaulRitsche/ACSAuto",
+            "language": "ImageJ macro",
+            "input": ["Images"],
+            "measures": ["Anatomical cross-sectional area"],
+            "tasks": ["Cross-sectional area"],
         },
         {
             "name": "DeepACSA",
             "description": "DeepACSA is a python package using convolutional neural networks trained on ultrasonography images of the human lower limb. Specifically, the dataset included transversal ultrasonography images from the human gastrocnemius medialis and lateralis, vastus lateralis and rectus femoris. The algorithm is able to analyse muscle anatomical cross-sectional area, echo intensity and muscle volume.",
             "link": "https://deepacsa.readthedocs.io/en/latest/",
+            "language": "Python",
+            "input": ["Images"],
+            "measures": ["Anatomical cross-sectional area", "Echo intensity", "Muscle volume"],
+            "tasks": ["Cross-sectional area"],
         },
         {
             "name": "DeepMTJ",
             "description": "DeepMTJ is a machine learning approach for automatically tracking of muscle-tendon junctions (MTJ) in ultrasound images. Our method is based on a convolutional neural network trained to infer MTJ positions across various ultrasound systems from different vendors, collected in independent laboratories from diverse observers, on distinct muscles and movements. We built DeepMTJ to support clinical biomechanists and locomotion researchers with an open-source tool for gait analyses.",
             "link": "https://github.com/luuleitner/deepMTJ",
+            "language": "Python",
+            "input": ["Images", "Videos"],
+            "measures": ["Muscle-tendon junction position"],
+            "tasks": ["Tracking"],
         },
         {
             "name": "DL_Track_US",
             "description": "DL_Track_US is a python package using convolutional neural networks trained on ultrasonography images of the human lower limb. Specifically, the dataset included longitudinal ultrasonography images from the human gastrocnemius medialis, tibialis anterior, soleus and vastus lateralis. The algorithm is able to analyse muscle architectural parameters (muscle thickness, fascicle length and pennation angle) in both, single image files as well as videos.",
             "link": "https://dltrack.readthedocs.io/en/latest/index.html",
+            "language": "Python",
+            "input": ["Images", "Videos"],
+            "measures": ["Muscle thickness", "Fascicle length", "Pennation angle"],
+            "tasks": ["Muscle architecture", "Tracking"],
         },
         {
             "name": "DUSTrack",
             "description": "DUSTrack is an open-source, semi-automated python toolkit for tracking arbitrary points in B-mode ultrasound videos. It combines deep learning with optical flow and provides a graphical user interface for generating training labels and refining tracking results. Use cases demonstrated by the authors include cardiac wall motion tracking, muscle deformation analysis during reaching and muscle fascicle tracking during ankle plantarflexion, where fascicle length and pennation angle accuracy was comparable to UltraTimTrack.",
             "link": "https://github.com/praneethnamburi/DUSTrack",
+            "language": "Python",
+            "input": ["Videos"],
+            "measures": ["Point tracking", "Fascicle length", "Pennation angle"],
+            "tasks": ["Tracking"],
         },
         {
             "name": "SMA",
             "description": "SMA (Simple Muscle Analysis) is an ImageJ macro to automate the analysis of muscle architecture from B-mode ultrasound images and videos. Images/frames are filtered in the spatial and frequency domains with built-in commands and external plugins to highlight aponeuroses and fascicles. Fascicle dominant orientation is then computed in regions of interest using the OrientationJ plugin.",
             "link": "https://github.com/oseynnes/SMA",
+            "language": "ImageJ macro",
+            "input": ["Images", "Videos"],
+            "measures": ["Fascicle length", "Pennation angle", "Muscle thickness"],
+            "tasks": ["Muscle architecture"],
         },
         {
             "name": "TimTrack",
             "description": "TimTrack is a drift-free Matlab algorithm for estimating muscle architectures from ultrasound images and image videos. The algorithm uses a combination of image filtering to highlight line-like structures and line-detection procedures to obtain the overall fascicle orientation. ",
             "link": "https://github.com/timvanderzee/ultrasound-automated-algorithm",
+            "language": "Matlab",
+            "input": ["Images", "Videos"],
+            "measures": ["Fascicle orientation", "Muscle architecture"],
+            "tasks": ["Muscle architecture", "Tracking"],
         },
         {
             "name": "UltraTimTrack",
             "description": "UltraTimTrack is a Kalman-filter-based fascicle tracking algorithm that combines tracking estimates from existing and openly-available algorithms to yield improved estimates of muscle fascicle length and fascicle angle changes during movement. The proposed UltraTimTrack algorithm was evaluated using ultrasound image sequences collected from the left-sided medial gastrocnemius muscle of healthy young adults during cyclical submaximal voluntary fixed-end plantar flexion contractions at various frequencies with varying activation levels, as well as during passive ankle rotations at various angular velocities.",
             "link": "https://github.com/timvanderzee/UltraTimTrack",
+            "language": "Matlab",
+            "input": ["Videos"],
+            "measures": ["Fascicle length", "Fascicle angle"],
+            "tasks": ["Tracking"],
         },
         {
             "name": "UltraTrack",
             "description": "UltraTrack is a software program for tracking muscle fascicle length and orientation changes through sequences of B-mode ultrasound images. It implements an affine extension to an optic flow algorithm to track movement of the muscle fascicle end-points throughout the sequence of images.",
             "link": "https://sites.google.com/site/ultratracksoftware/home",
+            "language": "Matlab",
+            "input": ["Videos"],
+            "measures": ["Fascicle length", "Fascicle orientation"],
+            "tasks": ["Tracking"],
         },
     ]
 
@@ -1533,8 +1432,7 @@ elif selected_tab == "Image Analysis":
 
     st.markdown("---")
 
-    for algo in algorithms:
-        st.markdown(f"**[{algo['name']}]({algo['link']})**: {algo['description']}")
+    render_algorithm_cards(algorithms)
 
     # dataset_path = str(Path(__file__).with_name("webapp_files"))
     # if os.path.exists(dataset_path):
@@ -1564,8 +1462,8 @@ elif selected_tab == "Contributing":
 
     st.markdown(
         """
-        <div style="padding: 20px; border: 2px solid #008080; border-radius: 10px; background-color: #ccdfe1">
-            <h3 style="text-align: center; color: #000000;">💕 Contribute Your Data to UMUD</h3>
+        <div class="umud-box">
+            <h3>💕 Contribute Your Data to UMUD</h3>
             <p>
                 By sharing your datasets, you help create a valuable resource for researchers worldwide. <b>Follow four steps to contribute: Data Preparation,
                 Metadata Submission, Metadata Review, Metadata Integration.</b>
@@ -1596,7 +1494,7 @@ elif selected_tab == "Contributing":
     """
     )
     # Pydantic form in a styled popover
-    with st.expander("**📝 Metadate Entryfields Dropdown**", expanded=False):
+    with st.expander("**📝 Metadata Entry Form**", expanded=False):
         st.markdown(
             """
             <p style="color: #008080;">
@@ -1683,8 +1581,8 @@ elif selected_tab == "About Us":
     # Intro section with concise and readable text
     st.markdown(
         """
-        <div style="padding: 10px; border: 2px solid #008080; border-radius: 10px; border-width: 3px; background-color: #ccdfe1;">
-            <h4 style="text-align: center;">💡 The Idea Behind UMUD </h4>
+        <div class="umud-box">
+            <h4>💡 The Idea Behind UMUD </h4>
             <p style="text-align: center;">
                 UMUD was conceived to provide researchers and developers with a comprehensive and accessible platform for musculoskeletal ultrasound image/video dataset metadata. 
                 Existing  datasets often lack standardized metadata, making it challenging to find the datasets and compare data across different studies.
@@ -1697,72 +1595,45 @@ elif selected_tab == "About Us":
     st.markdown("---")
 
     st.subheader("The Main Developers")
-    # Neil Cronin
     images = str(Path(__file__).with_name("webapp_files"))
-    st.image(
-        images + "/neil_cronin.png", caption="Neil Cronin", width=150
-    )  # Add the path to Neil Cronin's image
-    st.write(
-        """
-    Neil Cronin is the main visionary behind the UMUD Repository. He had the original idea and has been instrumental in guiding the project. Neil is known for his expertise in biomechanics and musculoskeletal imaging research.
-    """
-    )
-    st.write("[Read more about Neil](http://users.jyu.fi/~necronin/)")
-
-    # Paul Ritsche
-    images = str(Path(__file__).with_name("webapp_files"))
-    st.image(
-        images + "/paul_ritsche.png", caption="Paul Ritsche", width=150
-    )  # Add the path to Paul Ritsche's image
-    st.write(
-        """
-    Paul Ritsche is the lead developer who coded and maintains the UMUD Repository. Together with Neil, he finetuned to original idea of UMUD. Paul has a background in biomechanics and musculoskeletal imaging and a passion for software development and data science.
-    """
-    )
-    st.write("[Read more about Paul](https://github.com/PaulRitsche)")
-
-    # Fabio Sarto
-    images = str(Path(__file__).with_name("webapp_files"))
-    st.image(images + "/fabio_sarto.png", caption="Fabio Sarto", width=150)
-    st.write(
-        """
-    Fabio Sarto is a developer of the UMUD Repository. He has been instrumental in developing and testing the UMUD Repository's data collection and during the data labeling process. Fabio has a background in neuromuscular physiology and musculoskeletal imaging, and a passion for open-science.
-    """
-    )
-    st.write(
-        "[Read more about Fabio](https://www.researchgate.net/profile/Fabio-Sarto-2)"
-    )
-
-    # Olivier Seynnes
-    images = str(Path(__file__).with_name("webapp_files"))
-    st.image(
-        images + "/olivier_seynnes.png", caption="Olivier Seynnes", width=150
-    )  # Add the path to Olivier Seynnes's image
-    st.write(
-        """
-    Olivier Seynnes has been involved with the UMUD Repository from the beginning, providing valuable insights and support. Olivier is an expert in muscle physiology and musculoskeletal imaging has contributed significantly to the project's development.
-    """
-    )
-    st.write(
-        "[Read more about Olivier](https://www.nih.no/english/about/employees/oliviers/)"
-    )
+    team = [
+        {
+            "name": "Neil Cronin",
+            "image": images + "/neil_cronin.png",
+            "text": 'Neil Cronin is the main visionary behind the UMUD Repository. He had the original idea and has been instrumental in guiding the project. Neil is known for his expertise in biomechanics and musculoskeletal imaging research.',
+            "link": "http://users.jyu.fi/~necronin/",
+        },
+        {
+            "name": "Paul Ritsche",
+            "image": images + "/paul_ritsche.png",
+            "text": 'Paul Ritsche is the lead developer who coded and maintains the UMUD Repository. Together with Neil, he fine-tuned the original idea of UMUD. Paul has a background in biomechanics and musculoskeletal imaging and a passion for software development and data science.',
+            "link": "https://github.com/PaulRitsche",
+        },
+        {
+            "name": "Fabio Sarto",
+            "image": images + "/fabio_sarto.png",
+            "text": "Fabio Sarto is a developer of the UMUD Repository. He has been instrumental in developing and testing the UMUD Repository's data collection and during the data labeling process. Fabio has a background in neuromuscular physiology and musculoskeletal imaging, and a passion for open-science.",
+            "link": "https://www.researchgate.net/profile/Fabio-Sarto-2",
+        },
+        {
+            "name": "Olivier Seynnes",
+            "image": images + "/olivier_seynnes.png",
+            "text": "Olivier Seynnes has been involved with the UMUD Repository from the beginning, providing valuable insights and support. Olivier is an expert in muscle physiology and musculoskeletal imaging and has contributed significantly to the project's development.",
+            "link": "https://www.nih.no/english/about/employees/oliviers/",
+        },
+    ]
+    render_team_cards(team)
 
     # Contributers
 
     st.subheader("The Contributors")
 
-    st.write(
-        """
-    [Francesco Santini](https://www.francescosantini.com/wp/)
-
-    [Oliver Faude](https://www.researchgate.net/profile/Oliver-Faude)
-
-    [Martino Franchi](https://www.researchgate.net/profile/Martino-Franchi)
-
-    [Christoph Leitner](https://www.chriskross.org/)
-
-    [Taija Finni](https://www.jyu.fi/en/people/taija-juutinen)
-    """
+    st.markdown(
+        "[Francesco Santini](https://www.francescosantini.com/wp/) · "
+        "[Oliver Faude](https://www.researchgate.net/profile/Oliver-Faude) · "
+        "[Martino Franchi](https://www.researchgate.net/profile/Martino-Franchi) · "
+        "[Christoph Leitner](https://www.chriskross.org/) · "
+        "[Taija Finni](https://www.jyu.fi/en/people/taija-juutinen)"
     )
 
     st.markdown("---")
@@ -1773,7 +1644,7 @@ elif selected_tab == "About Us":
         """We at UMUD are not only concerned with the present state of the project but already have in mind what our next steps are.
         If you want to know about the future of UMUD, you can check out our roadmap below."""
     )
-    st.image(images + "/roadmap_v0.1.0.png", caption="UMUD v0.1.0 Roadmap", width=500)
+    render_roadmap()
 
 ###############################################################################
 # LEGACY STREAMLIT ADMIN PANEL
