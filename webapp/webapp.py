@@ -10,7 +10,6 @@ from templates.template_dictionary import template_data
 import streamlit_pydantic as sp
 from helpers.loading_functions import load_dua, read_newsfeed, get_data
 from helpers.display_functions import (
-    display_charts,
     display_training_metrics,
     display_data_warning,
     display_comparability_statistics,
@@ -26,6 +25,7 @@ from benchmark_admin.review_tools import (
     )
 from benchmark_admin.submission_storage import load_submission
 from helpers.data_tools import *
+from helpers.database_charts import display_charts, CHART_OPTIONS, DEFAULT_CHARTS
 from helpers.pydantic_models import DatasetMetadata
 from helpers.footer import add_footer
 import numpy as np
@@ -405,29 +405,15 @@ elif selected_tab == "Database":
 
         # Dropdown for plot selection
         st.markdown("##### Interactive Charts")
-        plot_options = [
-            "Muscle Distribution",
-            "Age Distribution",
-            "Data Type Distribution",
-        ]
         selected_plots = st.multiselect(
             "Select Plots to Display",
-            plot_options,
-            default=["Muscle Distribution"],
-            help="Select which plots you want to display to get a better understanding of the data. So far, only three plots are available. You can select multiple plots.",
+            CHART_OPTIONS,
+            default=DEFAULT_CHARTS,
+            help="Select which charts you want to display. All charts follow the filters applied in the table above. Hover over the marks for details.",
         )
 
-        # Dropdown for grouping selection
-        # categorical_columns = get_categorical_columns(df)
-        # group_by_column = st.selectbox(
-        #     "Select Column to Group By",
-        #     options=categorical_columns,
-        #     help="Select which column you want to group the data by.",
-        #     index=4,
-        # )
-
-        # Display interactive charts
-        display_charts(df, selected_plots)
+        # Display interactive charts for the filtered datasets
+        display_charts(filtered_df, selected_plots)
 
 
 elif selected_tab == "Challenge":
@@ -1526,6 +1512,11 @@ elif selected_tab == "Image Analysis":
             "name": "DL_Track_US",
             "description": "DL_Track_US is a python package using convolutional neural networks trained on ultrasonography images of the human lower limb. Specifically, the dataset included longitudinal ultrasonography images from the human gastrocnemius medialis, tibialis anterior, soleus and vastus lateralis. The algorithm is able to analyse muscle architectural parameters (muscle thickness, fascicle length and pennation angle) in both, single image files as well as videos.",
             "link": "https://dltrack.readthedocs.io/en/latest/index.html",
+        },
+        {
+            "name": "DUSTrack",
+            "description": "DUSTrack is an open-source, semi-automated python toolkit for tracking arbitrary points in B-mode ultrasound videos. It combines deep learning with optical flow and provides a graphical user interface for generating training labels and refining tracking results. Use cases demonstrated by the authors include cardiac wall motion tracking, muscle deformation analysis during reaching and muscle fascicle tracking during ankle plantarflexion, where fascicle length and pennation angle accuracy was comparable to UltraTimTrack.",
+            "link": "https://github.com/praneethnamburi/DUSTrack",
         },
         {
             "name": "SMA",
