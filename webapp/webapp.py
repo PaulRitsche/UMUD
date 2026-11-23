@@ -657,24 +657,11 @@ elif selected_tab == "Benchmarks":
 
                     submission_df = pd.read_csv(uploaded_file)
 
-                    # -----------------------------
-                    # Create local folder if needed
-                    # -----------------------------
-
                     benchmark_folder = Path("benchmark_data/submissions")
                     benchmark_folder.mkdir(exist_ok=True)
 
-                    # -----------------------------
-                    # Save uploaded file locally
-                    # -----------------------------
-
                     save_path = benchmark_folder / f"{model_name}.csv"
-
                     submission_df.to_csv(save_path, sep=',', index=False)
-
-                    # -----------------------------
-                    # Save metadata
-                    # -----------------------------
 
                     metadata = {
                         "model_name": model_name,
@@ -1378,7 +1365,7 @@ elif selected_tab == "Image Analysis":
             "language": "Python",
             "input": ["Images", "Videos"],
             "measures": ["Muscle thickness", "Fascicle length", "Pennation angle"],
-            "tasks": ["Muscle architecture", "Tracking"],
+            "tasks": ["Muscle architecture"],
         },
         {
             "name": "DUSTrack",
@@ -1405,7 +1392,7 @@ elif selected_tab == "Image Analysis":
             "language": "Matlab",
             "input": ["Images", "Videos"],
             "measures": ["Fascicle orientation", "Muscle architecture"],
-            "tasks": ["Muscle architecture", "Tracking"],
+            "tasks": ["Muscle architecture"],
         },
         {
             "name": "UltraTimTrack",
@@ -1414,7 +1401,7 @@ elif selected_tab == "Image Analysis":
             "language": "Matlab",
             "input": ["Videos"],
             "measures": ["Fascicle length", "Fascicle angle"],
-            "tasks": ["Tracking"],
+            "tasks": ["Muscle architecture"],
         },
         {
             "name": "UltraTrack",
@@ -1423,7 +1410,7 @@ elif selected_tab == "Image Analysis":
             "language": "Matlab",
             "input": ["Videos"],
             "measures": ["Fascicle length", "Fascicle orientation"],
-            "tasks": ["Tracking"],
+            "tasks": ["Muscle architecture"],
         },
     ]
 
@@ -1433,17 +1420,6 @@ elif selected_tab == "Image Analysis":
     st.markdown("---")
 
     render_algorithm_cards(algorithms)
-
-    # dataset_path = str(Path(__file__).with_name("webapp_files"))
-    # if os.path.exists(dataset_path):
-    #     with open(dataset_path + "/muscle_benchmark_dataset.zip", "rb") as file:
-    #         dataset_content = file.read()
-    #     st.download_button(
-    #         label="📦 Download Muscle Benchmark Dataset",
-    #         data=dataset_content,
-    #         file_name="muscle_benchmark_dataset.zip",
-    #         mime="application/zip",
-    #     )
 
     st.markdown("---")
     st.info(
@@ -1645,431 +1621,3 @@ elif selected_tab == "About Us":
         If you want to know about the future of UMUD, you can check out our roadmap below."""
     )
     render_roadmap()
-
-###############################################################################
-# LEGACY STREAMLIT ADMIN PANEL
-#
-# This interface has been replaced by an offline review script.
-#
-# The implementation is intentionally preserved because it already
-# contains:
-#
-# - Preview
-# - Metric calculation
-# - Approval
-# - Rejection
-# - Image-wise comparison
-#
-###############################################################################
-
-# elif selected_tab == "Admin":
-
-#     st.markdown("---")
-
-#     st.title("Benchmark Admin Panel")
-
-#     st.markdown(
-#         """
-#         Here you can review and approve Benchmark submissions befores they are pusblished on the UMUD benchamrk tables. 
-#         """
-#     )
-
-#     st.markdown("---")
-
-#     # -----------------------------
-#     # Pending submissions folder
-#     # -----------------------------
-
-#     pending_folder = Path(
-#         "benchmark_data/submissions"
-#     )
-
-#     # -----------------------------
-#     # Get metadata files
-#     # -----------------------------
-
-#     metadata_files = list(
-#         pending_folder.glob("*_metadata.json")
-#     )
-
-#     admin_rows = []
-
-#     # -----------------------------
-#     # Build admin table
-#     # -----------------------------
-
-#     for metadata_file in metadata_files:
-
-#         with open(metadata_file, "r") as f:
-
-#             metadata = json.load(f)
-
-#         admin_rows.append(
-#             {
-#                 "Submission Date": metadata["submission_date"],
-#                 "Model Name": metadata["model_name"],
-#                 "Benchmark Task": metadata["benchmark_task"],
-#                 "Status": metadata.get("status", "pending")
-#             }
-#         )
-
-#     # -----------------------------
-#     # No submissions
-#     # -----------------------------
-
-#     if len(admin_rows) == 0:
-
-#         st.info("No pending submissions.")
-
-#     # -----------------------------
-#     # Display submissions
-#     # -----------------------------
-
-#     else:
-
-#         for row in admin_rows:
-
-#             st.markdown("---")
-
-#             if row["Status"] == "pending":
-#                 st.warning("⏳ Pending")
-
-#             elif row["Status"] == "approved":
-#                 st.success("✅ Approved")
-
-#             elif row["Status"] == "rejected":
-#                 st.error("❌ Rejected")
-
-#             col1, col2, col3, col4, col5, col6 = st.columns(
-#                 [2, 2, 2, 1.5, 1.5, 1.5]
-#             )
-
-#             # -----------------------------
-#             # Submission info
-#             # -----------------------------
-
-#             with col1:
-
-#                 st.markdown(
-#                     f"**Date**  \n{row['Submission Date']}"
-#                 )
-
-#             with col2:
-
-#                 st.markdown(
-#                     f"**Model**  \n{row['Model Name']}"
-#                 )
-
-#             with col3:
-
-#                 st.markdown(
-#                     f"**Benchmark**  \n{row['Benchmark Task']}"
-#                 )
-
-#             # -----------------------------
-#             # Preview button
-#             # -----------------------------
-
-#             with col4:
-
-#                 preview_clicked = st.button(
-#                     "Preview",
-#                     key=f"preview_{row['Model Name']}"
-#                 )
-
-#             # -----------------------------
-#             # Approve button
-#             # -----------------------------
-
-#             with col5:
-
-#                 approve_clicked = st.button(
-#                     "Approve",
-#                     key=f"approve_{row['Model Name']}"
-#                 )
-
-#             # -----------------------------
-#             # Reject button
-#             # -----------------------------
-
-#             with col6:
-
-#                 rejected_clicked = st.button(
-#                     "Reject",
-#                     key=f"reject_{row['Model Name']}"
-#                 )
-
-
-#             # -----------------------------
-#             # Preview submission
-#             # -----------------------------
-
-#             if preview_clicked:
-
-#                 csv_path = (
-#                     pending_folder
-#                     / f"{row['Model Name']}.csv"
-#                 )
-
-#                 # -----------------------------
-#                 # Load submission
-#                 # -----------------------------
-
-#                 submission_df = pd.read_csv(csv_path, sep=",")
-
-#                 # -----------------------------
-#                 # Load benchmark
-#                 # -----------------------------
-
-#                 benchmark_path = (
-#                     Path(__file__).parent
-#                     / "benchmark_data"
-#                     / "35_images_benchmark_summary.csv"
-#                 )
-
-#                 benchmark_df = pd.read_csv(
-#                     benchmark_path,
-#                     sep=";"
-#                 )
-
-#                 # -----------------------------
-#                 # Merge prediction + benchmark
-#                 # -----------------------------
-
-#                 merged_df = submission_df.merge(
-#                     benchmark_df,
-#                     on="image_id",
-#                     how="left"
-#                 )
-
-#                 # -----------------------------
-#                 # Calculate MAE
-#                 # -----------------------------
-
-#                 fl_mae = (
-#                     merged_df["fl_mm"]
-#                     .sub(merged_df["AVG_FL"])
-#                     .abs()
-#                     .mean()
-#                 )
-
-#                 mt_mae = (
-#                     merged_df["mt_mm"]
-#                     .sub(merged_df["AVG_MT"])
-#                     .abs()
-#                     .mean()
-#                 )
-
-#                 pa_mae = (
-#                     merged_df["pa_deg"]
-#                     .sub(merged_df["AVG_PA"])
-#                     .abs()
-#                     .mean()
-#                 )
-
-#                 # -----------------------------
-#                 # Display metrics
-#                 # -----------------------------
-
-#                 st.markdown("### Global Performance")
-
-#                 metric_col1, metric_col2, metric_col3 = st.columns(3)
-
-#                 with metric_col1:
-
-#                     st.metric(
-#                         "FL MAE (mm)",
-#                         round(fl_mae, 2)
-#                     )
-
-#                 with metric_col2:
-
-#                     st.metric(
-#                         "MT MAE (mm)",
-#                         round(mt_mae, 2)
-#                     )
-
-#                 with metric_col3:
-
-#                     st.metric(
-#                         "PA MAE (°)",
-#                         round(pa_mae, 2)
-#                     )
-
-#                 st.markdown("---")
-
-#                 st.markdown("### Image-wise Comparison")
-
-#                 # -----------------------------
-#                 # Create expert display columns
-#                 # -----------------------------
-
-#                 benchmark_df["FL Experts"] = (
-#                     benchmark_df["AVG_FL"].round(1).astype(str)
-#                     + " ± "
-#                     + benchmark_df["SD_FL"].round(1).astype(str)
-#                 )
-
-#                 benchmark_df["MT Experts"] = (
-#                     benchmark_df["AVG_MT"].round(1).astype(str)
-#                     + " ± "
-#                     + benchmark_df["SD_MT"].round(1).astype(str)
-#                 )
-
-#                 benchmark_df["PA Experts"] = (
-#                     benchmark_df["AVG_PA"].round(1).astype(str)
-#                     + " ± "
-#                     + benchmark_df["SD_PA"].round(1).astype(str)
-#                 )
-
-#                 preview_df = pd.DataFrame()
-
-#                 preview_df["image_id"] = benchmark_df["image_id"]
-
-#                 preview_df["FL Experts"] = benchmark_df["FL Experts"]
-
-#                 preview_df["Prediction FL"] = (
-#                     merged_df["fl_mm"]
-#                     .round(2)
-#                 )
-
-#                 preview_df["FL MAE"] = (
-#                     (
-#                         merged_df["fl_mm"]
-#                         - benchmark_df["AVG_FL"]
-#                     )
-#                     .abs()
-#                     .round(2)
-#                 )
-
-#                 preview_df["MT Experts"] = benchmark_df["MT Experts"]
-
-#                 preview_df["Prediction MT"] = (
-#                     merged_df["mt_mm"]
-#                     .round(2)
-#                 )
-
-#                 preview_df["MT MAE"] = (
-#                     (
-#                         merged_df["mt_mm"]
-#                         - benchmark_df["AVG_MT"]
-#                     )
-#                     .abs()
-#                     .round(2)
-#                 )
-
-#                 preview_df["PA Experts"] = benchmark_df["PA Experts"]
-
-#                 preview_df["Prediction PA"] = (
-#                     merged_df["pa_deg"]
-#                     .round(2)
-#                 )
-
-#                 preview_df["PA MAE"] = (
-#                     (
-#                         merged_df["pa_deg"]
-#                         - benchmark_df["AVG_PA"]
-#                     )
-#                     .abs()
-#                     .round(2)
-#                 )
-
-#                 # -----------------------------
-#                 # Zebra styling
-#                 # -----------------------------
-
-#                 def highlight_metric_columns(col):
-
-#                     if "FL" in col.name:
-
-#                         return [
-#                             "background-color: #f2f2f2"
-#                         ] * len(col)
-
-#                     elif "MT" in col.name:
-
-#                         return [
-#                             "background-color: #ffffff"
-#                         ] * len(col)
-
-#                     elif "PA" in col.name:
-
-#                         return [
-#                             "background-color: #e8e8e8"
-#                         ] * len(col)
-
-#                     else:
-
-#                         return [""] * len(col)
-
-#                 styled_preview_df = (
-#                     preview_df.style
-#                     .apply(highlight_metric_columns)
-#                     .set_properties(
-#                         **{
-#                             "text-align": "center"
-#                         }
-#                     )
-#                     .set_table_styles(
-#                         [
-#                             {
-#                                 "selector": "th",
-#                                 "props": [("text-align", "center")]
-#                             }
-#                         ]
-#                     )
-#                 )
-
-#                 st.dataframe(
-#                     styled_preview_df,
-#                     use_container_width=True
-#                 )
-                                
-
-#             # -----------------------------
-#             # Approve submission
-#             # -----------------------------
-
-#             if approve_clicked:
-
-#                 approved_folder = Path(
-#                     "benchmark_data/approved_submissions"
-#                 )
-
-#                 approved_folder.mkdir(exist_ok=True)
-
-#                 # CSV
-#                 source_csv = (
-#                     pending_folder
-#                     / f"{row['Model Name']}.csv"
-#                 )
-
-#                 destination_csv = (
-#                     approved_folder
-#                     / f"{row['Model Name']}.csv"
-#                 )
-
-#                 shutil.move(
-#                     source_csv,
-#                     destination_csv
-#                 )
-
-#                 # Actualizar metadata
-#                 metadata_path = (
-#                     pending_folder
-#                     / f"{row['Model Name']}_metadata.json"
-#                 )
-
-#                 with open(metadata_path, "r") as f:
-#                     metadata = json.load(f)
-
-#                 metadata["status"] = "approved"
-
-#                 with open(metadata_path, "w") as f:
-#                     json.dump(metadata, f, indent=4)
-
-#                 st.success(
-#                     f"{row['Model Name']} approved."
-#                 )
-
-#                 st.rerun()
