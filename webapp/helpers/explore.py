@@ -140,8 +140,8 @@ def _dataset_card(row):
     with st.container(border=True):
         c_text, c_links = st.columns([5, 1])
         with c_text:
-            year = "" if pd.isna(row["DATASET_YEAR"]) else f" · {int(row['DATASET_YEAR'])}"
-            st.markdown(f"#### {row['DATASET_NAME']}<small>{year}</small>", unsafe_allow_html=True)
+            #year = "" if pd.isna(row["DATASET_YEAR"]) else f" · {int(row['DATASET_YEAR'])}"
+            st.markdown(f"#### {row['DATASET_NAME']}", unsafe_allow_html=True)
             tags = [
                 row["DATA_TYPE"] if row["DATA_TYPE"] != MISSING else None,
                 _fmt_count(row["IMAGE_NUMBER"], "image"),
