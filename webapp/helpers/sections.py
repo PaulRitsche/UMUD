@@ -132,7 +132,7 @@ flowchart TD
     integrate["Approved Data Integrated"]:::step
     p3["<b>Phase 3</b>: Continuous Expansion 📦"]:::ongoing
     challenge["Host a Community Challenge 🏆 ✅"]:::done
-    viz["Advanced Visualization &amp; Querying 📊"]:::ongoing
+    viz["Advanced Visualization &amp; Querying 📊 ✅"]:::done
     expand["Expand Benchmarks &amp; Algorithms 📚"]:::ongoing
     v1(["<b>Launch v1.0.0</b> 🚀"]):::launch
 
@@ -181,5 +181,5 @@ def render_roadmap():
     """Render the UMUD roadmap as a Mermaid flowchart with a legend."""
     render_mermaid(ROADMAP_MERMAID, height=820)
     st.caption(
-        "✅ completed · thick teal border: ongoing · red-outlined: release milestones"
+        "✅: completed; thick teal border: ongoing; red-outlined: release milestones"
     )

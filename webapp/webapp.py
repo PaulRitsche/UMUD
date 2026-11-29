@@ -406,7 +406,7 @@ elif selected_tab == "Benchmarks":
             "Select a benchmark task...",
             "Muscle Architecture (Images)",
             "Muscle Architecture (Video)",
-            "ACSA Quantification",
+            "Anatomical cross-sectional area",
         ],
         label_visibility="collapsed"
     )
@@ -1001,11 +1001,11 @@ elif selected_tab == "Benchmarks":
         )
      
 
-    if benchmark_option == "ACSA Quantification":
+    if benchmark_option == "Anatomical cross-sectional area":
 
         st.markdown(
             """
-            ### ACSA Quantification Benchmark
+            ### Anatomical Cross-Sectional Area Benchmark
 
             This benchmark evaluates:
             - Anatomical Cross Section Area (ACSA)

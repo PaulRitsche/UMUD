@@ -71,7 +71,7 @@ def load_image_benchmark():
 
     benchmark_df = pd.read_csv(
         benchmark_path,
-        sep=";"
+        sep=","
     )
 
     return benchmark_df
@@ -179,7 +179,7 @@ def build_web_imagewise_comparison(selected_models):
 
         model_df = pd.read_csv(
             model_path,
-            sep=";"
+            sep=","
         )
 
         display_df[f"{model_name} FL"] = (
@@ -203,7 +203,7 @@ def build_web_imagewise_comparison(selected_models):
 
         model_df = pd.read_csv(
             model_path,
-            sep=";"
+            sep=","
         )
 
         display_df[f"{model_name} MT"] = (
@@ -227,7 +227,7 @@ def build_web_imagewise_comparison(selected_models):
 
         model_df = pd.read_csv(
             model_path,
-            sep=";"
+            sep=","
         )
 
         display_df[f"{model_name} PA"] = (
@@ -628,7 +628,7 @@ def build_web_video_framewise_comparison(selected_models):
 
     benchmark_df = pd.read_csv(
         benchmark_path,
-        sep=";"
+        sep=","
     )
 
     benchmark_df["FL Experts"] = (
