@@ -24,7 +24,7 @@ from helpers.review_tools import (
     build_web_acsa_imagewise_comparison,
     )
 from helpers.submission_storage import load_submission
-from helpers.umud_score import build_umud_score_ranking
+from helpers.umud_score import VIDEO_BENCHMARK, build_umud_score_ranking
 from helpers.data_tools import *
 from helpers.explore import render_explore_tab
 from helpers.sections import (
@@ -765,11 +765,33 @@ elif selected_tab == "Benchmarks":
 
         st.caption(
             """
-            Ranking order based on MAE for each parameter. The benchmark evaluates model performance by comparing the predicted measurements with the expert reference values.
+            Overall ranking based on the UMUD Score (FL + PA), followed by rankings based on MAE for each parameter. The benchmark evaluates model performance by comparing the predicted measurements with the expert reference values.
             """
         )
 
         summary_df = build_video_global_summary()
+
+        # -----------------------------
+        # UMUD Score (FL and PA only)
+        # -----------------------------
+
+        st.markdown("#### UMUD Score (FL + PA)")
+
+        st.caption(
+            "Combines FL and PA into one score. Lower is better. "
+            "Muscle thickness is not part of this benchmark, so the values are not comparable "
+            "to the UMUD Score of the image benchmark or the UMUD Challenge. "
+            "Only models with predictions for all benchmark frames are ranked."
+        )
+
+        st.dataframe(
+            build_umud_score_ranking(summary_df, VIDEO_BENCHMARK),
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                VIDEO_BENCHMARK.score_col: st.column_config.NumberColumn(format="%.4f")
+            },
+        )
 
         # -----------------------------
         # Fascicle Length
@@ -1012,6 +1034,13 @@ elif selected_tab == "Benchmarks":
 
         ### Performance metrics
         The benchmark evaluates model performance by comparing the predicted measurements with the expert reference values.
+
+        - **UMUD Score (FL + PA):**
+        A variant of the UMUD Challenge metric ([implementation](https://www.kaggle.com/code/paulritsche/umud-score)) without muscle thickness, which is not part of this benchmark.
+        The MAE of each parameter is divided by a tolerance based on minimal detectable changes from the literature (PA: 6°, FL: 12 mm), and the two results are averaged
+        with equal weights. Lower values indicate better accuracy: 0 is perfect agreement, and 1 means that the errors equal the tolerances on average. The normalized median
+        absolute error (× 10⁻⁶) and root mean squared error (× 10⁻⁹) are added as tie-breakers. The score uses unrounded predictions and requires FL and PA for every
+        benchmark frame. It is not comparable to the official three-parameter UMUD Score.
 
         - **Mean Absolute Error (MAE):**
         The average absolute difference between the model predictions and the expert reference values. Lower values indicate better accuracy.

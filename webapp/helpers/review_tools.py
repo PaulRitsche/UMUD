@@ -6,10 +6,10 @@ import openpyxl
 import pingouin as pg
 try:
     from .submission_storage import load_submission
-    from .umud_score import add_umud_score
+    from .umud_score import VIDEO_BENCHMARK, add_umud_score
 except ImportError:
     from submission_storage import load_submission
-    from umud_score import add_umud_score
+    from umud_score import VIDEO_BENCHMARK, add_umud_score
 
 # Common functions
 
@@ -923,6 +923,14 @@ def build_video_global_summary():
         summary_df = build_video_summary_dataframe(
             comparison_df,
             model_name
+        ).round(2)
+
+        # Added after rounding, see build_image_global_summary.
+        summary_df = add_umud_score(
+            summary_df,
+            submission["predictions"],
+            benchmark_df,
+            VIDEO_BENCHMARK
         )
 
         summary_rows.append(summary_df)
@@ -945,7 +953,13 @@ def build_video_global_summary():
                 "PA MAE (°)",
                 "PA ICC",
                 "PA CV (%)",
-                "PA Bias (°)"
+                "PA Bias (°)",
+
+                # UMUD Score
+
+                VIDEO_BENCHMARK.score_col,
+                VIDEO_BENCHMARK.count_col,
+                "UMUD Score Note"
             ]
         )
 
@@ -953,8 +967,6 @@ def build_video_global_summary():
         summary_rows,
         ignore_index=True
     )
-
-    summary_df = summary_df.round(2)
 
     return summary_df
 

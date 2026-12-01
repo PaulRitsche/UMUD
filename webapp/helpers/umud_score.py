@@ -4,7 +4,12 @@
 (https://www.kaggle.com/code/paulritsche/umud-score). Keep both in sync so that
 benchmark and challenge results stay comparable. This module does not depend on
 Streamlit; it is used by the webapp and by the submission review tool.
+
+The video benchmark has no muscle thickness. It uses a variant of the score
+that averages FL and PA only and is not comparable to the official score.
 """
+
+from typing import Dict, NamedTuple, Sequence
 
 import numpy as np
 import pandas as pd
@@ -20,8 +25,31 @@ WEIGHTS = {"pa_deg": 1.0, "fl_mm": 1.0, "mt_mm": 1.0}
 EPS_SECONDARY = 1e-6
 EPS_TERTIARY = 1e-9
 
-# Benchmark reference columns -> UMUD Score target columns.
-REFERENCE_COLS = {"AVG_PA": "pa_deg", "AVG_FL": "fl_mm", "AVG_MT": "mt_mm"}
+
+class BenchmarkSpec(NamedTuple):
+    """Describe how the UMUD Score is applied to a benchmark."""
+
+    row_id: str
+    reference_cols: Dict[str, str]  # benchmark column -> score target column
+    score_col: str
+    count_col: str
+
+
+# Official UMUD Score
+IMAGE_BENCHMARK = BenchmarkSpec(
+    row_id="image_id",
+    reference_cols={"AVG_PA": "pa_deg", "AVG_FL": "fl_mm", "AVG_MT": "mt_mm"},
+    score_col="UMUD Score",
+    count_col="Images Predicted",
+)
+
+# Variant without muscle thickness
+VIDEO_BENCHMARK = BenchmarkSpec(
+    row_id="frame",
+    reference_cols={"mean_pa": "pa_deg", "mean_fl": "fl_mm"},
+    score_col="UMUD Score (FL + PA)",
+    count_col="Frames Predicted",
+)
 
 
 class ParticipantVisibleError(Exception):
@@ -32,22 +60,26 @@ def score(
     solution: pd.DataFrame,
     submission: pd.DataFrame,
     row_id_column_name: str = "image_id",
+    target_cols: Sequence[str] = TARGET_COLS,
 ) -> float:
     """
     Compute the UMUD Score. Lower values are better.
 
-    The score is the weighted mean over PA, FL and MT of MAE / tolerance. The
+    The score is the weighted mean over the targets of MAE / tolerance. The
     equivalent means of normalized MedAE (x 1e-6) and normalized RMSE (x 1e-9)
-    are added as tie-breakers. Every image contributes equally.
+    are added as tie-breakers. Every row contributes equally.
 
     Parameters
     ----------
     solution : pandas.DataFrame
-        Reference values with the id column, ``pa_deg``, ``fl_mm``, ``mt_mm``.
+        Reference values with the id column and all target columns.
     submission : pandas.DataFrame
         Unrounded predictions with the same columns as ``solution``.
     row_id_column_name : str
         Name of the column used to align both tables.
+    target_cols : sequence of str
+        Targets to score. Only the default (PA, FL and MT) is the official
+        UMUD Score.
 
     Returns
     -------
@@ -69,7 +101,7 @@ def score(
             f"Submission must include id column '{row_id_column_name}'."
         )
 
-    for col in TARGET_COLS:
+    for col in target_cols:
         if col not in solution.columns:
             raise ParticipantVisibleError(
                 f"Solution is missing ground-truth column '{col}'."
@@ -101,7 +133,7 @@ def score(
             f"Submission is missing {missing} required row ids."
         )
 
-    for col in TARGET_COLS:
+    for col in target_cols:
         pred_col = f"{col}_pred"
         merged[pred_col] = pd.to_numeric(merged[pred_col], errors="coerce")
         if merged[pred_col].isna().any():
@@ -114,9 +146,9 @@ def score(
     primary = 0.0
     secondary = 0.0
     tertiary = 0.0
-    weight_sum = float(sum(WEIGHTS[c] for c in TARGET_COLS))
+    weight_sum = float(sum(WEIGHTS[c] for c in target_cols))
 
-    for col in TARGET_COLS:
+    for col in target_cols:
         y_true = merged[f"{col}_true"].to_numpy(dtype=float)
         y_pred = merged[f"{col}_pred"].to_numpy(dtype=float)
         error = y_pred - y_true
@@ -144,12 +176,13 @@ def add_umud_score(
     summary_df: pd.DataFrame,
     submission_df: pd.DataFrame,
     benchmark_df: pd.DataFrame,
+    spec: BenchmarkSpec = IMAGE_BENCHMARK,
 ) -> pd.DataFrame:
     """
-    Add the UMUD Score of one image submission to its one-row summary.
+    Add the UMUD Score of one submission to its one-row summary.
 
     A submission that cannot be scored gets NaN and the reason, instead of a
-    score on a subset of images that would not be comparable to other models.
+    score on a subset of rows that would not be comparable to other models.
 
     Parameters
     ----------
@@ -158,45 +191,53 @@ def add_umud_score(
     submission_df : pandas.DataFrame
         Unrounded predictions of the submission.
     benchmark_df : pandas.DataFrame
-        Image benchmark with expert reference values.
+        Benchmark with expert reference values.
+    spec : BenchmarkSpec
+        Benchmark the submission belongs to.
 
     Returns
     -------
     pandas.DataFrame
-        Copy of ``summary_df`` with the columns ``UMUD Score``,
-        ``Images Predicted`` and ``UMUD Score Note``.
+        Copy of ``summary_df`` with the score and count columns of ``spec``
+        and ``UMUD Score Note``.
     """
-    solution_df = benchmark_df.rename(columns=REFERENCE_COLS)[
-        ["image_id", *TARGET_COLS]
-    ]
+    target_cols = list(spec.reference_cols.values())
+    columns = [spec.row_id, *target_cols]
+    solution_df = benchmark_df.rename(columns=spec.reference_cols)[columns]
 
-    # Images with a prediction for all three targets.
-    complete_df = submission_df.reindex(columns=["image_id", *TARGET_COLS]).dropna()
-    n_predicted = solution_df["image_id"].isin(complete_df["image_id"]).sum()
+    # Benchmark rows with a prediction for all targets.
+    complete_df = submission_df.reindex(columns=columns).dropna()
+    n_predicted = solution_df[spec.row_id].isin(complete_df[spec.row_id]).sum()
 
     try:
-        umud_score, note = score(solution_df, submission_df), ""
+        umud_score = score(solution_df, submission_df, spec.row_id, target_cols)
+        note = ""
     except ParticipantVisibleError as error:
         umud_score, note = np.nan, f"Not scored: {error}"
 
     return summary_df.assign(
         **{
-            "UMUD Score": umud_score,
-            "Images Predicted": f"{n_predicted}/{len(solution_df)}",
+            spec.score_col: umud_score,
+            spec.count_col: f"{n_predicted}/{len(solution_df)}",
             "UMUD Score Note": note,
         }
     )
 
 
-def build_umud_score_ranking(summary_df: pd.DataFrame) -> pd.DataFrame:
+def build_umud_score_ranking(
+    summary_df: pd.DataFrame,
+    spec: BenchmarkSpec = IMAGE_BENCHMARK,
+) -> pd.DataFrame:
     """
     Rank models by UMUD Score. Models without a score are listed last, unranked.
 
     Parameters
     ----------
     summary_df : pandas.DataFrame
-        Global image summary with unrounded ``UMUD Score`` values, as rounding
-        would remove the tie-breakers.
+        Global summary with unrounded scores, as rounding would remove the
+        tie-breakers.
+    spec : BenchmarkSpec
+        Benchmark the summary belongs to.
 
     Returns
     -------
@@ -204,13 +245,13 @@ def build_umud_score_ranking(summary_df: pd.DataFrame) -> pd.DataFrame:
         Ranking table for display.
     """
     ranking_df = (
-        summary_df[["Model", "UMUD Score", "Images Predicted", "UMUD Score Note"]]
+        summary_df[["Model", spec.score_col, spec.count_col, "UMUD Score Note"]]
         .rename(columns={"UMUD Score Note": "Note"})
-        .astype({"UMUD Score": float})
-        .sort_values("UMUD Score", na_position="last")
+        .astype({spec.score_col: float})
+        .sort_values(spec.score_col, na_position="last")
         .reset_index(drop=True)
     )
-    rank = ranking_df["UMUD Score"].rank(method="min").astype("Int64")
+    rank = ranking_df[spec.score_col].rank(method="min").astype("Int64")
     ranking_df.insert(0, "Rank", rank)
 
     return ranking_df

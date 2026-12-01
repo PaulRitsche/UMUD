@@ -9,6 +9,7 @@ import pandas as pd
 sys.path.append(str(Path(__file__).parents[1] / "webapp"))
 
 from helpers.umud_score import (  # noqa: E402
+    VIDEO_BENCHMARK,
     ParticipantVisibleError,
     add_umud_score,
     build_umud_score_ranking,
@@ -97,6 +98,33 @@ class TestUmudScore(unittest.TestCase):
         self.assertTrue(pd.isna(ranking.loc[1, "UMUD Score"]))
         self.assertEqual(list(ranking["Images Predicted"]), ["4/4", "3/4"])
         self.assertIn("missing 1 required", ranking.loc[1, "Note"])
+
+    def test_video_score_uses_fl_and_pa_only(self):
+        benchmark = self.solution.rename(
+            columns={"image_id": "frame", "pa_deg": "mean_pa", "fl_mm": "mean_fl"}
+        ).drop(columns="mt_mm")
+        submission = self.submission.rename(columns={"image_id": "frame"}).drop(
+            columns="mt_mm"
+        )
+        # Frames without a reference value are ignored
+        extra = pd.DataFrame({"frame": [5], "pa_deg": [99.0], "fl_mm": [99.0]})
+        submission = pd.concat([submission, extra], ignore_index=True)
+
+        primary = (0.875 / 6 + 1.25 / 12) / 2
+        secondary = (1.0 / 6 + 1.0 / 12) / 2
+        tertiary = (np.sqrt(3.25 / 4) / 6 + np.sqrt(7 / 4) / 12) / 2
+        expected = primary + 1e-6 * secondary + 1e-9 * tertiary
+
+        summary = add_umud_score(
+            pd.DataFrame({"Model": ["model"]}), submission, benchmark, VIDEO_BENCHMARK
+        )
+        ranking = build_umud_score_ranking(summary, VIDEO_BENCHMARK)
+
+        self.assertNotIn("UMUD Score", ranking.columns)
+        self.assertAlmostEqual(
+            ranking.loc[0, "UMUD Score (FL + PA)"], expected, places=14
+        )
+        self.assertEqual(ranking.loc[0, "Frames Predicted"], "4/4")
 
     def test_ranking_without_models(self):
         columns = ["Model", "UMUD Score", "Images Predicted", "UMUD Score Note"]
