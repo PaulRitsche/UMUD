@@ -6,8 +6,10 @@ import openpyxl
 import pingouin as pg
 try:
     from .submission_storage import load_submission
+    from .umud_score import add_umud_score
 except ImportError:
     from submission_storage import load_submission
+    from umud_score import add_umud_score
 
 # Common functions
 
@@ -507,6 +509,14 @@ def build_image_global_summary():
         summary_df = build_summary_dataframe(
             comparison_df,
             model_name
+        ).round(2)
+
+        # Added after rounding: the UMUD Score needs the unrounded predictions
+        # and its full precision to break ties.
+        summary_df = add_umud_score(
+            summary_df,
+            submission["predictions"],
+            benchmark_df
         )
 
         summary_rows.append(summary_df)
@@ -518,7 +528,10 @@ def build_image_global_summary():
                 "Model",
                 "FL MAE (mm)",
                 "MT MAE (mm)",
-                "PA MAE (°)"
+                "PA MAE (°)",
+                "UMUD Score",
+                "Images Predicted",
+                "UMUD Score Note"
             ]
         )
 
@@ -526,8 +539,6 @@ def build_image_global_summary():
         summary_rows,
         ignore_index=True
     )
-
-    summary_df = summary_df.round(2)
 
     return summary_df
 

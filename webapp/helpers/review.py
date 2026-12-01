@@ -15,6 +15,7 @@ from review_tools import (
     build_acsa_imagewise_comparison,
     build_acsa_summary_dataframe,
     )
+from umud_score import add_umud_score
 
 def main():
 
@@ -102,6 +103,12 @@ def main():
                     summary_df = build_summary_dataframe(
                         comparison_df,
                         selected_submission["model_name"]
+                    )
+
+                    summary_df = add_umud_score(
+                        summary_df,
+                        submission["predictions"],
+                        benchmark
                     )
 
                 elif (

@@ -24,6 +24,7 @@ from helpers.review_tools import (
     build_web_acsa_imagewise_comparison,
     )
 from helpers.submission_storage import load_submission
+from helpers.umud_score import build_umud_score_ranking
 from helpers.data_tools import *
 from helpers.explore import render_explore_tab
 from helpers.sections import (
@@ -429,11 +430,31 @@ elif selected_tab == "Benchmarks":
 
         st.caption(
             """
-            Ranking order based on MAE for each parameter. The benchmark evaluates model performance by comparing the predicted measurements with the expert reference values.
+            Overall ranking based on the UMUD Score, followed by rankings based on MAE for each parameter. The benchmark evaluates model performance by comparing the predicted measurements with the expert reference values.
             """
         )
 
         summary_df = build_image_global_summary()
+
+        # -----------------------------
+        # UMUD Score (all parameters)
+        # -----------------------------
+
+        st.markdown("#### UMUD Score")
+
+        st.caption(
+            "Combines FL, MT and PA into one score. Lower is better. "
+            "Only models with predictions for all benchmark images are ranked."
+        )
+
+        st.dataframe(
+            build_umud_score_ranking(summary_df),
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "UMUD Score": st.column_config.NumberColumn(format="%.4f")
+            },
+        )
 
         st.markdown("#### Fascicle Length")
 
@@ -701,6 +722,12 @@ elif selected_tab == "Benchmarks":
 
             ### Performance metrics
             The benchmark evaluates model performance by comparing the predicted measurements with the expert reference values.
+
+            - **UMUD Score:**
+            The main metric of the UMUD Challenge ([implementation](https://www.kaggle.com/code/paulritsche/umud-score)). The MAE of each parameter is divided by a tolerance
+            based on minimal detectable changes from the literature (PA: 6°, FL: 12 mm, MT: 3 mm), and the three results are averaged with equal weights. Lower values indicate
+            better accuracy: 0 is perfect agreement, and 1 means that the errors equal the tolerances on average. The normalized median absolute error (× 10⁻⁶) and
+            root mean squared error (× 10⁻⁹) are added as tie-breakers. The score uses unrounded predictions and requires FL, MT and PA for every benchmark image.
 
             - **Mean Absolute Error (MAE):**
             The average absolute difference between the model predictions and the expert reference values. Lower values indicate better accuracy.
