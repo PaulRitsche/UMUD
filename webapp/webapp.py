@@ -15,7 +15,7 @@ from helpers.display_functions import (
     display_comparability_statistics,
     highlight_metric_columns
     )
-from benchmark_admin.review_tools import (
+from helpers.review_tools import (
     build_web_imagewise_comparison,
     build_image_global_summary,
     build_video_global_summary,
@@ -23,7 +23,7 @@ from benchmark_admin.review_tools import (
     build_acsa_global_summary,
     build_web_acsa_imagewise_comparison,
     )
-from benchmark_admin.submission_storage import load_submission
+from helpers.submission_storage import load_submission
 from helpers.data_tools import *
 from helpers.explore import render_explore_tab
 from helpers.sections import (
