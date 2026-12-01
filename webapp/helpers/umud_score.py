@@ -16,7 +16,7 @@ import pandas as pd
 
 TARGET_COLS = ("pa_deg", "fl_mm", "mt_mm")
 
-# Tolerances (based on literature MDCs) used for score normalization.
+# Tolerances (based on literature MDCs) used for score normalization, very conservative.
 TOLERANCES = {"pa_deg": 6.0, "fl_mm": 12.0, "mt_mm": 3.0}
 
 WEIGHTS = {"pa_deg": 1.0, "fl_mm": 1.0, "mt_mm": 1.0}
